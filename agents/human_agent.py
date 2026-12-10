@@ -32,3 +32,7 @@ class HumanAgent(Agent):
                 print(
                     "Debes introducir un número."
                 )
+
+
+        def identify(self):
+            return "Human Agent"

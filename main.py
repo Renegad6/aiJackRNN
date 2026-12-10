@@ -1,3 +1,4 @@
+from agents.minimax_agent import MinimaxAgent
 from games.tictactoe import TicTacToe
 
 from agents.human_agent import HumanAgent
@@ -5,25 +6,22 @@ from agents.random_agent import RandomAgent
 
 from match import Match
 
-game = TicTacToe()
 
-player1 = HumanAgent()
 
-player2 = RandomAgent()
+playerX = MinimaxAgent()
+playerO = MinimaxAgent()
 
-match = Match(
-    game,
-    player1,
-    player2
-)
+print("Jugador X:"+playerX.identify())
+print("Jugador O:"+playerO.identify())
 
-winner = match.play()
+for i in range(3):
+    game = TicTacToe()
+    print("Iteracion: " + str(i))
+    match = Match(
+        game,
+        playerX,
+        playerO
+    )
 
-if winner == 1:
-    print("Jugador X gana")
-
-elif winner == -1:
-    print("Jugador O gana")
-
-else:
-    print("Empate")
+    winner = match.play()
+    game.declare_winner(winner)

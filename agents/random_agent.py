@@ -12,3 +12,6 @@ class RandomAgent(Agent):
         valid_actions = game.get_valid_actions()
 
         return random.choice(valid_actions)
+
+    def identify(self): 
+        return "Random Agent"

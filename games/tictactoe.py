@@ -148,3 +148,11 @@ class TicTacToe(Game):
         Devuelve el tamaño de las acciones
         """
         return 9
+
+    def declare_winner(self, winner):
+        if winner == 1:
+            print("Jugador X gana")
+        elif winner == -1:
+            print("Jugador O gana")
+        else:
+            print("Empate")

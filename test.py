@@ -1,10 +1,13 @@
-from games.tictactoe import TicTacToe
-from agents.human_agent import HumanAgent
+# test_batch.py
 
-game = TicTacToe()
+import torch
 
-agent = HumanAgent()
+from ai.tictactoe_network import TicTacToeNetwork
 
-action = agent.choose_action(game)
+model = TicTacToeNetwork()
 
-print(action)
+batch = torch.randn(16, 10)
+
+output = model(batch)
+
+print(output.shape)
