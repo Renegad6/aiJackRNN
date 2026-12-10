@@ -18,7 +18,7 @@ class DatasetGenerator:
 
         self.game.reset()
 
-        random_moves = random.randint(2, 7)
+        random_moves = random.randint(0, 8)
 
         for _ in range(random_moves):
 

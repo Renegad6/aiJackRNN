@@ -9,9 +9,11 @@ generator = DatasetGenerator()
 
 print("Generando dataset...")
 
-samples = generator.generate_dataset(100)
+samples = generator.generate_dataset(1000)
 
 print("Dataset generado")
+print("Cache hits: {}".format(generator.teacher.cache_hits))
+
 
 dataset = TicTacToeDataset(
     samples
