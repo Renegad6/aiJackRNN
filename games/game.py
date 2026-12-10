@@ -34,7 +34,7 @@ class Game(ABC):
         pass
 
     @abstractmethod
-    def is_terminal(self):
+    def is_over(self):
         """
         Indica si la partida ha terminado
         """

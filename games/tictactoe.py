@@ -48,7 +48,7 @@ class TicTacToe(Game):
         if action < 0 or action >= 9:
             raise ValueError("Movimiento ilegal")
 
-        if self.is_terminal():
+        if self.is_over():
             raise ValueError("La partida ha terminado")
 
         row = action // 3
@@ -94,7 +94,7 @@ class TicTacToe(Game):
     def get_winner(self):
         return self._check_winner()
 
-    def is_terminal(self):
+    def is_over(self):
 
         if self._check_winner() != 0:
             return True
