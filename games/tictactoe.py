@@ -1,6 +1,7 @@
 # games/tictactoe.py
 
 import numpy as np
+import copy
 
 from games.game import Game
 
@@ -19,7 +20,12 @@ class TicTacToe(Game):
 
     def get_state(self):
 
-        return self.board.flatten()
+        board_state = self.board.flatten()
+
+        return np.append(
+            board_state,
+            self.current_player
+        )
 
     def get_valid_actions(self):
 
@@ -118,3 +124,27 @@ class TicTacToe(Game):
             )
 
         print()
+
+    def get_current_player(self):
+        """
+        Devuelve el jugador actual
+        """
+        return self.current_player
+ 
+    def clone(self):
+        """
+        Devuelve una copia del juego
+        """
+        return copy.deepcopy(self)
+
+    def state_size(self):
+        """
+        Devuelve el tamaño del estado
+        """
+        return 10
+
+    def action_size(self):
+        """
+        Devuelve el tamaño de las acciones
+        """
+        return 9

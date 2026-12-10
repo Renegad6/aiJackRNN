@@ -49,3 +49,31 @@ class Game(ABC):
             0  -> nadie
         """
         pass
+
+    @abstractmethod
+    def get_current_player(self):
+        """
+        Devuelve el jugador actual
+        """
+        pass    
+
+    @abstractmethod
+    def clone(self):
+        """
+        Devuelve una copia del juego
+        """
+        pass
+
+    @abstractmethod
+    def state_size(self):
+        """
+        Devuelve el tamaño del estado
+        """
+        pass
+
+    @abstractmethod
+    def action_size(self):
+        """
+        Devuelve el tamaño de las acciones
+        """
+        pass
