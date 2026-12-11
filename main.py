@@ -11,8 +11,8 @@ NUM_GAMES = 500
 DATASET_SIZE = 10000
 EPOCHS = 50
 
-playerO = MinimaxAgent()
-playerX = NeuralAgent(DATASET_SIZE,EPOCHS)
+playerX = MinimaxAgent()
+playerO = NeuralAgent(DATASET_SIZE,EPOCHS)
 
 print("Jugador X: " + playerX.identify())
 print("Jugador O: " + playerO.identify())

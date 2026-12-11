@@ -6,7 +6,10 @@ from pathlib import Path
 
 from agents.agent import Agent
 
-from torch.utils.data import DataLoader
+from torch.utils.data import (
+    DataLoader,
+    random_split
+)
 
 from tools.tictactoe_dataset_generator import (
     DatasetGenerator
@@ -80,12 +83,40 @@ class NeuralAgent(Agent):
 
             dataset = TicTacToeDataset(
                 samples
+                )
+
+            train_size = int(
+                len(dataset) * 0.8
             )
 
-            dataloader = DataLoader(
-                dataset,
+            validation_size = (
+                len(dataset)
+                - train_size
+            )
+            generator = torch.Generator().manual_seed(
+                42
+            )
+            train_dataset, validation_dataset = (
+                random_split(
+                    dataset,
+                    [
+                        train_size,
+                        validation_size
+                    ],
+                    generator=generator
+                )
+            )
+
+            train_dataloader = DataLoader(
+                train_dataset,
                 batch_size=16,
                 shuffle=True
+            )
+
+            validation_dataloader = DataLoader(
+                validation_dataset,
+                batch_size=16,
+                shuffle=False
             )
 
             trainer = TicTacToeTrainer(
@@ -93,10 +124,16 @@ class NeuralAgent(Agent):
             )
 
             trainer.train(
-                dataloader,
+                train_dataloader,
                 epochs=epochs
             )
+            print(
+                "\nEvaluando modelo..."
+            )
 
+            trainer.evaluate(
+                validation_dataloader
+            )
             ModelManager.save_model(
                 self.model,
                 self.MODEL_PATH

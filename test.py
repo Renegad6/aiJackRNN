@@ -1,52 +1,22 @@
 import torch
-from torch.utils.data import DataLoader
 import torch.nn.functional as F
 
 from games.tictactoe import TicTacToe
-from tools.tictactoe_dataset_generator import (
-    DatasetGenerator
-)
-
-from ai.tictactoe_dataset import (
-    TicTacToeDataset
-)
 
 from ai.tictactoe_network import (
     TicTacToeNetwork
 )
 
-from ai.tictactoe_trainer import (
-    TicTacToeTrainer
-)
-
-generator = DatasetGenerator()
-
-samples = generator.generate_dataset(
-    1000
-)
-
-dataset = TicTacToeDataset(
-    samples
-)
-
-dataloader = DataLoader(
-    dataset,
-    batch_size=16,
-    shuffle=True
+from ai.model_manager import (
+    ModelManager
 )
 
 model = TicTacToeNetwork()
 
-trainer = TicTacToeTrainer(
-    model
+ModelManager.load_model(
+    model,
+    "tictactoe_model.pth"
 )
-
-trainer.train(
-    dataloader,
-    epochs=10
-)
-
-model.eval()
 
 game = TicTacToe()
 
@@ -57,11 +27,23 @@ state = torch.tensor(
 
 with torch.no_grad():
 
-    logits = model(state)
+    scores = model(state)[0]
 
     policy = F.softmax(
-        logits,
-        dim=1
+        scores,
+        dim=0
     )
 
-print(policy[0])
+print("Scores:")
+print(scores)
+
+print()
+
+print("Softmax:")
+print(policy)
+
+print()
+
+print("Suma:")
+print(policy.sum())
+
