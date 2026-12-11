@@ -21,15 +21,13 @@ from ai.tictactoe_trainer import (
 
 class NeuralAgent(Agent):
 
-    def __init__(self):
-
-        datasetSize = 1000
-        epochs = 10
-        print('Entranando red neuronal, size:'+str(datasetSize)+' epochs:'+str(epochs))
+    def __init__(self,dataSetSize=100,epochs=10):
+        
+        print('Entranando red neuronal, DataSet Size:'+str(dataSetSize)+' epochs:'+str(epochs))
         
         generator = DatasetGenerator()
         samples = generator.generate_dataset(
-            datasetSize
+            dataSetSize
         )
 
         dataset = TicTacToeDataset(

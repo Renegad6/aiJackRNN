@@ -6,10 +6,12 @@ from games.tictactoe import TicTacToe
 from match import Match
 
 
-NUM_GAMES = 100
+NUM_GAMES = 500
+DATASET_SIZE = 10000
+EPOCHS = 50
 
 playerX = RandomAgent()
-playerO = NeuralAgent()
+playerO = NeuralAgent(DATASET_SIZE,EPOCHS)
 
 print("Jugador X: " + playerX.identify())
 print("Jugador O: " + playerO.identify())
@@ -17,12 +19,14 @@ print("Jugador O: " + playerO.identify())
 x_wins = 0
 o_wins = 0
 draws = 0
+trace=False
 
 for i in range(NUM_GAMES):
 
     game = TicTacToe()
 
-    print(f"Iteracion: {i + 1}")
+    if(not i%10):
+        print(f"Iteracion: {i + 1}")
 
     match = Match(
         game,
@@ -30,9 +34,10 @@ for i in range(NUM_GAMES):
         playerO
     )
 
-    winner = match.play()
+    winner = match.play(trace)
 
-    game.declare_winner(winner)
+    if(trace):
+        game.declare_winner(winner)
 
     if winner == 1:
         x_wins += 1
