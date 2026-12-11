@@ -2,10 +2,15 @@
 
 import torch
 
+from pathlib import Path
+
 from agents.agent import Agent
+
 from torch.utils.data import DataLoader
 
-from tools.tictactoe_dataset_generator import DatasetGenerator
+from tools.tictactoe_dataset_generator import (
+    DatasetGenerator
+)
 
 from ai.tictactoe_dataset import (
     TicTacToeDataset
@@ -19,40 +24,94 @@ from ai.tictactoe_trainer import (
     TicTacToeTrainer
 )
 
+from ai.model_manager import (
+    ModelManager
+)
+
+
 class NeuralAgent(Agent):
 
-    def __init__(self,dataSetSize=100,epochs=10):
-        
-        print('Entranando red neuronal, DataSet Size:'+str(dataSetSize)+' epochs:'+str(epochs))
-        
-        generator = DatasetGenerator()
-        samples = generator.generate_dataset(
-            dataSetSize
-        )
+    MODEL_PATH = "tictactoe_model.pth"
 
-        dataset = TicTacToeDataset(
-            samples
-        )
+    def __init__(
+        self,
+        dataSetSize=100,
+        epochs=10,
+        force_train=False
+    ):
 
-        dataloader = DataLoader(
-            dataset,
-            batch_size=16,
-            shuffle=True
-        )
+        self.model = TicTacToeNetwork()
 
-        self.model = TicTacToeNetwork()       
-        trainer = TicTacToeTrainer(
-            self.model
-        )
+        if (
+            not force_train
+            and Path(
+                self.MODEL_PATH
+            ).exists()
+        ):
 
-        trainer.train(
-            dataloader,
-            epochs=epochs
-        )
+            print(
+                "Cargando modelo..."
+            )
+
+            ModelManager.load_model(
+                self.model,
+                self.MODEL_PATH
+            )
+
+            print(
+                "Modelo cargado"
+            )
+
+        else:
+
+            print(
+                f"Entrenando red neuronal, "
+                f"DataSet Size:{dataSetSize} "
+                f"epochs:{epochs}"
+            )
+
+            generator = DatasetGenerator()
+
+            samples = (
+                generator.generate_dataset(
+                    dataSetSize
+                )
+            )
+
+            dataset = TicTacToeDataset(
+                samples
+            )
+
+            dataloader = DataLoader(
+                dataset,
+                batch_size=16,
+                shuffle=True
+            )
+
+            trainer = TicTacToeTrainer(
+                self.model
+            )
+
+            trainer.train(
+                dataloader,
+                epochs=epochs
+            )
+
+            ModelManager.save_model(
+                self.model,
+                self.MODEL_PATH
+            )
+
+            print(
+                "Red neuronal entrenada"
+            )
+
         self.model.eval()
-        print('Red neuronal entrenada')
 
-    def choose_action(self, game):
+    def choose_action(
+        self,
+        game
+    ):
 
         state = torch.tensor(
             game.get_state(),
@@ -61,16 +120,23 @@ class NeuralAgent(Agent):
 
         with torch.no_grad():
 
-            scores = self.model(state)[0]
+            scores = self.model(
+                state
+            )[0]
 
-        valid_actions = game.get_valid_actions()
+        valid_actions = (
+            game.get_valid_actions()
+        )
 
         best_action = None
         best_score = float("-inf")
 
         for action in valid_actions:
 
-            score = scores[action].item()
+            score = (
+                scores[action]
+                .item()
+            )
 
             if score > best_score:
 
@@ -80,4 +146,5 @@ class NeuralAgent(Agent):
         return best_action
 
     def identify(self):
+
         return "Neural Agent"
