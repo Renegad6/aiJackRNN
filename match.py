@@ -12,7 +12,7 @@ class Match:
         self.player1 = player1
         self.player2 = player2
 
-    def play(self):
+    def play(self,render=False):
         self.game.reset()
 
         while not self.game.is_over():
@@ -25,7 +25,8 @@ class Match:
             action = current_player.choose_action(self.game)
 
             self.game.apply_action(action)
-            self.game.render()
+            if render:
+                self.game.render()
 
         return self.game.get_winner()   
 

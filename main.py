@@ -1,22 +1,29 @@
-from agents.minimax_agent import MinimaxAgent
-from games.tictactoe import TicTacToe
-
-from agents.human_agent import HumanAgent
 from agents.random_agent import RandomAgent
+from agents.neural_agent import NeuralAgent
+
+from games.tictactoe import TicTacToe
 
 from match import Match
 
 
+NUM_GAMES = 100
 
-playerX = MinimaxAgent()
-playerO = MinimaxAgent()
+playerX = RandomAgent()
+playerO = NeuralAgent()
 
-print("Jugador X:"+playerX.identify())
-print("Jugador O:"+playerO.identify())
+print("Jugador X: " + playerX.identify())
+print("Jugador O: " + playerO.identify())
 
-for i in range(3):
+x_wins = 0
+o_wins = 0
+draws = 0
+
+for i in range(NUM_GAMES):
+
     game = TicTacToe()
-    print("Iteracion: " + str(i))
+
+    print(f"Iteracion: {i + 1}")
+
     match = Match(
         game,
         playerX,
@@ -24,4 +31,29 @@ for i in range(3):
     )
 
     winner = match.play()
+
     game.declare_winner(winner)
+
+    if winner == 1:
+        x_wins += 1
+
+    elif winner == -1:
+        o_wins += 1
+
+    else:
+        draws += 1
+
+print()
+print("===================================")
+print("RESULTADOS DEL TORNEO")
+print("===================================")
+print(f"Partidas: {NUM_GAMES}")
+print(f"Victorias X ({playerX.identify()}): {x_wins}")
+print(f"Victorias O ({playerO.identify()}): {o_wins}")
+print(f"Empates: {draws}")
+print()
+
+print("Porcentajes:")
+print(f"X:       {100 * x_wins / NUM_GAMES:.2f}%")
+print(f"O:       {100 * o_wins / NUM_GAMES:.2f}%")
+print(f"Empates: {100 * draws / NUM_GAMES:.2f}%")
