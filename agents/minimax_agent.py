@@ -1,20 +1,17 @@
 # agents/minimax_agent.py
 
-from agents.agent import Agent
-from games import game
+import random
 
+from agents.agent import Agent
 
 class MinimaxAgent(Agent):
 
     def __init__(self):
+
         self.cache = {}
-        self.cache_hits = 0
 
-    def get_cache_key(self, game):
-
-        state = game.get_state()
-
-        return tuple(state.tolist())
+    def identify(self):
+        return "Minimax Agent"
 
     def choose_action(self, game):
 
@@ -22,7 +19,7 @@ class MinimaxAgent(Agent):
             game.get_current_player() == 1
         )
 
-        best_action = None
+        candidate_actions = []
 
         if maximizing:
             best_score = float("-inf")
@@ -32,6 +29,7 @@ class MinimaxAgent(Agent):
         for action in game.get_valid_actions():
 
             clone = game.clone()
+
             clone.apply_action(action)
 
             score = self.minimax(
@@ -42,30 +40,59 @@ class MinimaxAgent(Agent):
             if maximizing:
 
                 if score > best_score:
+
                     best_score = score
-                    best_action = action
+
+                    candidate_actions = [
+                        action
+                    ]
+
+                elif score == best_score:
+
+                    candidate_actions.append(
+                        action
+                    )
 
             else:
 
                 if score < best_score:
-                    best_score = score
-                    best_action = action
 
-        return best_action
+                    best_score = score
+
+                    candidate_actions = [
+                        action
+                    ]
+
+                elif score == best_score:
+
+                    candidate_actions.append(
+                        action
+                    )
+
+        return random.choice(
+            candidate_actions
+        )
 
     def minimax(
         self,
         game,
         maximizing
     ):
-        key = self.get_cache_key(game)
+
+        key = self.get_cache_key(
+            game
+        )
 
         if key in self.cache:
-            self.cache_hits += 1
+
             return self.cache[key]
 
         if game.is_over():
-            score = self.evaluate(game)
+
+            score = self.evaluate(
+                game
+            )
+
             self.cache[key] = score
 
             return score
@@ -89,8 +116,6 @@ class MinimaxAgent(Agent):
                     best_score,
                     score
                 )
-            self.cache[key] = best_score
-            return best_score
 
         else:
 
@@ -111,10 +136,15 @@ class MinimaxAgent(Agent):
                     best_score,
                     score
                 )
-            self.cache[key] = best_score
-            return best_score
 
-    def evaluate(self, game):
+        self.cache[key] = best_score
+
+        return best_score
+
+    def evaluate(
+        self,
+        game
+    ):
 
         winner = game.get_winner()
 
@@ -126,5 +156,13 @@ class MinimaxAgent(Agent):
 
         return 0
 
-    def identify(self):
-        return "Minimax Agent"
+    def get_cache_key(
+        self,
+        game
+    ):
+
+        state = game.get_state()
+
+        return tuple(
+            state.tolist()
+        )

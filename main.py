@@ -1,5 +1,6 @@
 from agents.random_agent import RandomAgent
 from agents.neural_agent import NeuralAgent
+from agents.minimax_agent import MinimaxAgent
 
 from games.tictactoe import TicTacToe
 
@@ -10,8 +11,8 @@ NUM_GAMES = 500
 DATASET_SIZE = 10000
 EPOCHS = 50
 
-playerX = RandomAgent()
-playerO = NeuralAgent(DATASET_SIZE,EPOCHS)
+playerO = MinimaxAgent()
+playerX = NeuralAgent(DATASET_SIZE,EPOCHS)
 
 print("Jugador X: " + playerX.identify())
 print("Jugador O: " + playerO.identify())
