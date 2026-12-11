@@ -11,67 +11,21 @@ class MinimaxAgent(Agent):
         self.cache = {}
 
     def identify(self):
+
         return "Minimax Agent"
 
     def choose_action(self, game):
 
-        maximizing = (
-            game.get_current_player() == 1
-        )
-
-        candidate_actions = []
-
-        if maximizing:
-            best_score = float("-inf")
-        else:
-            best_score = float("inf")
-
-        for action in game.get_valid_actions():
-
-            clone = game.clone()
-
-            clone.apply_action(action)
-
-            score = self.minimax(
-                clone,
-                not maximizing
+        candidate_actions = (
+            self.get_optimal_actions(
+                game
             )
-
-            if maximizing:
-
-                if score > best_score:
-
-                    best_score = score
-
-                    candidate_actions = [
-                        action
-                    ]
-
-                elif score == best_score:
-
-                    candidate_actions.append(
-                        action
-                    )
-
-            else:
-
-                if score < best_score:
-
-                    best_score = score
-
-                    candidate_actions = [
-                        action
-                    ]
-
-                elif score == best_score:
-
-                    candidate_actions.append(
-                        action
-                    )
+        )
 
         return random.choice(
             candidate_actions
         )
+
 
     def minimax(
         self,
@@ -166,3 +120,65 @@ class MinimaxAgent(Agent):
         return tuple(
             state.tolist()
         )
+
+
+    def get_optimal_actions(
+        self,
+        game
+        ):
+
+        maximizing = (
+            game.get_current_player() == 1
+        )
+
+        candidate_actions = []
+
+        if maximizing:
+            best_score = float("-inf")
+        else:
+            best_score = float("inf")
+
+        for action in game.get_valid_actions():
+
+            clone = game.clone()
+
+            clone.apply_action(action)
+
+            score = self.minimax(
+                clone,
+                not maximizing
+            )
+
+            if maximizing:
+
+                if score > best_score:
+
+                    best_score = score
+
+                    candidate_actions = [
+                        action
+                    ]
+
+                elif score == best_score:
+
+                    candidate_actions.append(
+                        action
+                    )
+
+            else:
+
+                if score < best_score:
+
+                    best_score = score
+
+                    candidate_actions = [
+                        action
+                    ]
+
+                elif score == best_score:
+
+                    candidate_actions.append(
+                        action
+                    )
+
+        return candidate_actions

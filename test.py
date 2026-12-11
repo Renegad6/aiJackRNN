@@ -1,13 +1,16 @@
-# test_batch.py
+# test_minimax.py
 
-import torch
+from games.tictactoe import TicTacToe
+from agents.minimax_agent import MinimaxAgent
 
-from ai.tictactoe_network import TicTacToeNetwork
+game = TicTacToe()
 
-model = TicTacToeNetwork()
+agent = MinimaxAgent()
 
-batch = torch.randn(16, 10)
+game.apply_action(4)
 
-output = model(batch)
-
-print(output.shape)
+print(
+    agent.get_optimal_actions(
+        game
+    )
+)
