@@ -13,9 +13,14 @@ class TicTacToeDataset(Dataset):
 
     def __len__(self):
 
-        return len(self.samples)
+        return len(
+            self.samples
+        )
 
-    def __getitem__(self, idx):
+    def __getitem__(
+        self,
+        idx
+    ):
 
         sample = self.samples[idx]
 
@@ -24,9 +29,12 @@ class TicTacToeDataset(Dataset):
             dtype=torch.float32
         )
 
-        best_move = torch.tensor(
-            sample["best_move"],
-            dtype=torch.long
+        policy = torch.tensor(
+            sample["policy"],
+            dtype=torch.float32
         )
 
-        return state, best_move
+        return (
+            state,
+            policy
+        )

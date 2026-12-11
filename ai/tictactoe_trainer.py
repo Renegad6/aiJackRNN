@@ -3,6 +3,7 @@
 import torch
 import torch.nn as nn
 import torch.optim as optim
+import torch.nn.functional as F
 
 
 class TicTacToeTrainer:
@@ -15,7 +16,9 @@ class TicTacToeTrainer:
 
         self.model = model
 
-        self.criterion = nn.CrossEntropyLoss()
+        self.criterion = nn.KLDivLoss(
+            reduction="batchmean"
+        )
 
         self.optimizer = optim.Adam(
             self.model.parameters(),
@@ -33,18 +36,23 @@ class TicTacToeTrainer:
         for epoch in range(epochs):
 
             total_loss = 0.0
-            total_samples = 0
-            correct_predictions = 0
 
-            for states, labels in dataloader:
+            for states, policies in dataloader:
 
                 self.optimizer.zero_grad()
 
-                outputs = self.model(states)
+                logits = self.model(
+                    states
+                )
+
+                log_probs = F.log_softmax(
+                    logits,
+                    dim=1
+                )
 
                 loss = self.criterion(
-                    outputs,
-                    labels
+                    log_probs,
+                    policies
                 )
 
                 loss.backward()
@@ -53,31 +61,14 @@ class TicTacToeTrainer:
 
                 total_loss += loss.item()
 
-                predictions = torch.argmax(
-                    outputs,
-                    dim=1
-                )
-
-                correct_predictions += (
-                    predictions == labels
-                ).sum().item()
-
-                total_samples += labels.size(0)
-
             average_loss = (
                 total_loss /
                 len(dataloader)
             )
 
-            accuracy = (
-                correct_predictions /
-                total_samples
-            )
-
             print(
                 f"Epoch {epoch + 1}/{epochs} "
-                f"Loss={average_loss:.4f} "
-                f"Accuracy={accuracy:.4f}"
+                f"Loss={average_loss:.4f}"
             )
 
     def evaluate(
@@ -88,52 +79,35 @@ class TicTacToeTrainer:
         self.model.eval()
 
         total_loss = 0.0
-        total_samples = 0
-        correct_predictions = 0
 
         with torch.no_grad():
 
-            for states, labels in dataloader:
+            for states, policies in dataloader:
 
-                outputs = self.model(
+                logits = self.model(
                     states
                 )
 
-                loss = self.criterion(
-                    outputs,
-                    labels
-                )
-
-                total_loss += loss.item()
-
-                predictions = torch.argmax(
-                    outputs,
+                log_probs = F.log_softmax(
+                    logits,
                     dim=1
                 )
 
-                correct_predictions += (
-                    predictions == labels
-                ).sum().item()
+                loss = self.criterion(
+                    log_probs,
+                    policies
+                )
 
-                total_samples += labels.size(0)
+                total_loss += loss.item()
 
         average_loss = (
             total_loss /
             len(dataloader)
         )
 
-        accuracy = (
-            correct_predictions /
-            total_samples
-        )
-
         print(
             f"Evaluation "
-            f"Loss={average_loss:.4f} "
-            f"Accuracy={accuracy:.4f}"
+            f"Loss={average_loss:.4f}"
         )
 
-        return {
-            "loss": average_loss,
-            "accuracy": accuracy
-        }
+        return average_loss
